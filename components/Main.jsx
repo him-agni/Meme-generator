@@ -1,9 +1,10 @@
 import { useState, useEffect } from "react";
+import { generateJokeFromMistral } from "./Ai.js";
 
 export default function Main() {
   const [meme, setMeme] = useState({
-    topText: "One does not simply",
-    bottomText: "Walk into Mordor",
+    topText: "",
+    bottomText: "",
     imageUrl: "http://i.imgflip.com/1bij.jpg",
   });
   const [allMemes, setAllMemes] = useState([]);
@@ -21,6 +22,17 @@ export default function Main() {
       ...prevMeme,
       imageUrl: newMemeUrl,
     }));
+  }
+
+  async function generateJoke() {
+    return await generateJokeFromMistral().then((joke) => {
+      const [topText, bottomText] = joke.split(" |");
+      setMeme((prevMeme) => ({
+        ...prevMeme,
+        topText: topText,
+        bottomText: bottomText,
+      }));
+    });
   }
 
   function handleChange(event) {
@@ -55,6 +67,7 @@ export default function Main() {
             value={meme.bottomText}
           />
         </label>
+        <button onClick={generateJoke}>Generate Joke</button>
         <button onClick={getMemeImage}>Get a new meme image 🖼</button>
       </div>
       <div className="meme">
